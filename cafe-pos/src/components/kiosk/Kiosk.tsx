@@ -332,24 +332,31 @@ function MenuArea({
   const [active, setActive] = useState<string | undefined>(categories[0]?.id);
   const cats = categories.filter((c) => products.some((p) => p.categoryId === c.id));
 
+  const lock = useRef(0);
   useEffect(() => {
     const root = scroller.current;
     if (!root) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (vis[0]) setActive(vis[0].target.getAttribute("data-cat") ?? undefined);
-      },
-      { root, rootMargin: "0px 0px -65% 0px" },
-    );
-    root.querySelectorAll("[data-cat]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // Nhóm đang xem = nhóm cuối cùng có đầu mục đã cuộn qua mép trên; cuộn chạm đáy thì là nhóm cuối
+    const onScroll = () => {
+      if (Date.now() < lock.current) return;
+      const secs = Array.from(root.querySelectorAll<HTMLElement>("[data-cat]"));
+      if (!secs.length) return;
+      const top = root.getBoundingClientRect().top;
+      let cur = secs[0];
+      for (const el of secs) if (el.getBoundingClientRect().top - top <= 48) cur = el;
+      if (root.scrollTop + root.clientHeight >= root.scrollHeight - 4) cur = secs[secs.length - 1];
+      setActive(cur.getAttribute("data-cat") ?? undefined);
+    };
+    root.addEventListener("scroll", onScroll, { passive: true });
+    return () => root.removeEventListener("scroll", onScroll);
   }, [cats.length]);
 
   const jump = (id: string) => {
     setActive(id);
+    lock.current = Date.now() + 900;
     scroller.current?.querySelector(`[data-cat="${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
 
   return (
     <div className="flex min-w-0 flex-1 flex-col md:flex-row">
@@ -616,7 +623,16 @@ function Checkout({
                     <span className="block font-semibold">
                       <span className="tabular text-caramel-deep">{l.qty}×</span> {p.name}
                     </span>
-                    {l.note && <span className="block truncate text-sm text-mocha">“{l.note}”</span>}
+                    {(() => {
+                      const d = [
+                        p.sizes.length > 1 ? `Size ${p.sizes.find((s) => s.id === l.sizeId)?.label ?? p.sizes[0].label}` : null,
+                        l.sugar && l.sugar !== DEFAULT_SUGAR ? `Đường ${l.sugar}` : null,
+                        l.ice && l.ice !== DEFAULT_ICE ? l.ice : null,
+                        ...l.toppingIds.map((id) => `+ ${toppings.find((t) => t.id === id)?.name}`),
+                      ].filter(Boolean);
+                      return d.length ? <span className="block text-sm text-mocha">{d.join(" · ")}</span> : null;
+                    })()}
+                    {l.note && <span className="block truncate text-sm italic text-caramel-deep">“{l.note}”</span>}
                   </span>
                   <span className="font-semibold tabular">{formatVND(unit * l.qty)}</span>
                 </li>

@@ -134,7 +134,7 @@ as $$
       select jsonb_object_agg(p.id, a.n)
       from products p
       left join lateral (
-        select greatest(0, floor(min(i.stock / nullif(r.qty * coalesce((p.sizes->0->>'multiplier')::numeric, 1), 0))))::int as n
+        select greatest(0, floor(min(i.stock / nullif(r.qty * (case when i.unit = 'cái' then 1 else coalesce((p.sizes->0->>'multiplier')::numeric, 1) end), 0))))::int as n
         from recipes r join ingredients i on i.id = r.ingredient_id
         where r.product_id = p.id
       ) a on true
@@ -202,7 +202,8 @@ begin
 
     unit_price := p.price + coalesce((sz->>'priceDelta')::int, 0);
     line_need := '{}'::jsonb;
-    for r in select ingredient_id, qty * mult as q from recipes where product_id = p.id loop
+    for r in select rc.ingredient_id, rc.qty * (case when ig.unit = 'cái' then 1 else mult end) as q
+             from recipes rc join ingredients ig on ig.id = rc.ingredient_id where rc.product_id = p.id loop
       line_need := jsonb_set(line_need, array[r.ingredient_id], to_jsonb(coalesce((line_need->>r.ingredient_id)::numeric, 0) + r.q));
     end loop;
 

@@ -39,7 +39,11 @@ export default function InventoryPage() {
     for (const o of week) {
       if (o.status === "cancelled") continue;
       for (const it of o.items) {
-        for (const r of data.recipes) if (r.productId === it.productId) use.set(r.ingredientId, (use.get(r.ingredientId) ?? 0) + r.qty * (it.multiplier || 1) * it.qty);
+        for (const r of data.recipes) {
+          if (r.productId !== it.productId) continue;
+          const counted = data.ingredients.find((x) => x.id === r.ingredientId)?.unit === "cái";
+          use.set(r.ingredientId, (use.get(r.ingredientId) ?? 0) + r.qty * (counted ? 1 : it.multiplier || 1) * it.qty);
+        }
         for (const t of it.toppings) {
           const tp = data.toppings.find((x) => x.id === t.id);
           if (tp?.ingredientId && tp.qty) use.set(tp.ingredientId, (use.get(tp.ingredientId) ?? 0) + tp.qty * it.qty);
@@ -48,7 +52,7 @@ export default function InventoryPage() {
     }
     for (const [k, v] of use) use.set(k, v / 7);
     return use;
-  }, [week, data.recipes, data.toppings]);
+  }, [week, data.recipes, data.toppings, data.ingredients]);
 
   const rows = data.ingredients
     .filter((i) => i.name.toLowerCase().includes(q.trim().toLowerCase()))
@@ -176,7 +180,7 @@ export default function InventoryPage() {
                           <span className={cn("font-semibold tabular", dl < 1 ? "text-berry" : dl < 3 ? "text-honey" : "text-espresso")}>
                             {dl < 1 ? "Dưới 1 ngày" : `~${dl >= 30 ? "30+" : Math.floor(dl)} ngày`}
                           </span>
-                          <span className="block text-mocha">dùng {formatQty(daily.get(i.id) ?? 0, i.unit)}/ngày</span>
+                          <span className="block whitespace-nowrap text-mocha">dùng {formatQty(Math.round(daily.get(i.id) ?? 0), i.unit)}/ngày</span>
                         </>
                       )}
                     </div>

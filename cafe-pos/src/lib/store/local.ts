@@ -20,7 +20,7 @@ import type {
 } from "../types";
 import type { DataStore } from "./types";
 
-const KEY = "cafe-pos:demo:v1";
+const KEY = "cafe-pos:demo:v3";
 
 type DB = {
   categories: Category[];

@@ -241,21 +241,22 @@ function Ticket({
         o.status === "new" && "animate-pulse-ring",
       )}
     >
-      <div className="flex items-start gap-3 px-4 pb-2 pt-4">
-        <span className="font-display text-4xl font-semibold leading-none tabular">#{String(o.number).padStart(3, "0")}</span>
-        <div className="min-w-0 flex-1 pt-0.5">
-          <p className="truncate font-semibold">
-            {o.customerName ?? (o.source === "counter" ? "Khách tại quầy" : "Khách")}
-          </p>
-          <p className="flex items-center gap-1.5 text-sm text-mocha">
-            {o.dining === "here" ? <Utensils className="size-3.5" /> : <ShoppingBag className="size-3.5" />}
-            {o.dining === "here" ? (o.table ? `Bàn ${o.table}` : "Tại quán") : "Mang đi"} · {o.source === "kiosk" ? "iPad" : "Quầy"}
-          </p>
+      <div className="px-4 pb-2 pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-display text-4xl font-semibold leading-none tabular">#{String(o.number).padStart(3, "0")}</span>
+          <span className={cn("flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold tabular", late ? "bg-berry-soft text-berry" : warn ? "bg-honey-soft text-honey" : "bg-foam text-roast")}>
+            <Clock className="size-3.5" />
+            {mins < 1 ? "Vừa xong" : `${mins} phút`}
+          </span>
         </div>
-        <span className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold tabular", late ? "bg-berry-soft text-berry" : warn ? "bg-honey-soft text-honey" : "bg-foam text-roast")}>
-          <Clock className="size-3.5" />
-          {mins < 1 ? "Vừa xong" : `${mins} phút`}
-        </span>
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+          <span className="font-semibold">{o.customerName ?? "Khách không tên"}</span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-mocha">
+            {o.dining === "here" ? <Utensils className="size-3.5" /> : <ShoppingBag className="size-3.5" />}
+            {o.dining === "here" ? (o.table ? `Bàn ${o.table}` : "Tại quán") : "Mang đi"}
+          </span>
+          <span className="whitespace-nowrap text-mocha">· {o.source === "kiosk" ? "iPad" : "Quầy"}</span>
+        </p>
       </div>
       <ul className="space-y-2 px-4 py-2">
         {o.items.map((i, k) => {
@@ -274,11 +275,11 @@ function Ticket({
       </ul>
       {o.note && <p className="mx-4 mb-2 rounded-xl bg-honey-soft px-3 py-2 text-sm font-medium text-honey">Ghi chú: {o.note}</p>}
       <div className="flex items-center justify-between gap-2 border-t border-dashed border-line px-4 py-2.5">
-        <button onClick={onPaid} className={cn("press rounded-full px-3 py-1.5 text-sm font-semibold", o.paid ? "bg-leaf-soft text-leaf" : "bg-honey-soft text-honey")} aria-pressed={o.paid}>
+        <button onClick={onPaid} className={cn("press whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold", o.paid ? "bg-leaf-soft text-leaf" : "bg-honey-soft text-honey")} aria-pressed={o.paid}>
           {o.paid ? "✓ Đã thu" : `Chưa thu · ${formatVND(o.total)}`}
           {!o.paid && <span className="sr-only">, bấm để đánh dấu đã thu</span>}
         </button>
-        <span className="text-sm text-mocha tabular">{orderCups(o)} món · {o.payment === "transfer" ? "CK" : "Tiền mặt"}</span>
+        <span className="whitespace-nowrap text-sm text-mocha tabular">{orderCups(o)} món · {o.payment === "transfer" ? "CK" : "TM"}</span>
       </div>
       <div className="flex gap-2 bg-foam/40 p-3">
         {onBack ? (

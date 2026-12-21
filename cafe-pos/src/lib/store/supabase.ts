@@ -147,7 +147,7 @@ export class SupabaseStore implements DataStore {
       this.sb
         .from("orders")
         .select("*")
-        .or(`created_at.gte.${today},status.in.(new,preparing,ready)`)
+        .or(`created_at.gte."${today}",status.in.(new,preparing,ready)`)
         .order("created_at", { ascending: true })
         .limit(2000),
       this.sb.from("stock_movements").select("*").order("created_at", { ascending: false }).limit(300),

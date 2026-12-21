@@ -96,7 +96,7 @@ export default function SettingsPage() {
             <h2 className="text-xl font-bold">Dữ liệu mẫu</h2>
             {supa ? (
               <>
-                <p className="mt-2 text-sm text-mocha">Nạp 45 ngày lịch sử bán hàng giả lập để thử trang Báo cáo. Chỉ nên dùng trên dự án thử nghiệm.</p>
+                <p className="mt-2 text-sm text-mocha">Nạp 63 ngày lịch sử bán hàng giả lập để thử trang Báo cáo. Chỉ nên dùng trên dự án thử nghiệm.</p>
                 <Button
                   className="mt-4"
                   variant="outline"
@@ -120,7 +120,7 @@ export default function SettingsPage() {
               </>
             ) : (
               <>
-                <p className="mt-2 text-sm text-mocha">Xoá mọi thay đổi và nạp lại thực đơn, kho và 45 ngày bán hàng mẫu.</p>
+                <p className="mt-2 text-sm text-mocha">Xoá mọi thay đổi và nạp lại thực đơn, kho và 63 ngày bán hàng mẫu.</p>
                 <Button
                   className="mt-4"
                   variant={confirmReset ? "danger" : "outline"}

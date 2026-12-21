@@ -61,13 +61,16 @@ export function lineIngredients(
   toppingIds: string[],
   recipes: RecipeItem[],
   toppings: Topping[],
+  ingredients: Ingredient[] = [],
 ): Map<string, number> {
   const size = p.sizes.find((s) => s.id === sizeId) ?? defaultSize(p);
   const mult = size?.multiplier ?? 1;
   const need = new Map<string, number>();
   for (const r of recipes) {
     if (r.productId !== p.id) continue;
-    need.set(r.ingredientId, (need.get(r.ingredientId) ?? 0) + r.qty * mult);
+    // Nguyên liệu đếm theo "cái" (ly, bánh) không nhân theo size: size L vẫn là 1 ly
+    const counted = ingredients.find((i) => i.id === r.ingredientId)?.unit === "cái";
+    need.set(r.ingredientId, (need.get(r.ingredientId) ?? 0) + r.qty * (counted ? 1 : mult));
   }
   for (const id of toppingIds) {
     const t = toppings.find((x) => x.id === id);
@@ -84,7 +87,7 @@ export function unitCost(need: Map<string, number>, ingredients: Ingredient[]): 
 
 /** Giá vốn công thức gốc (size mặc định) */
 export function productCost(p: Product, recipes: RecipeItem[], ingredients: Ingredient[]): number {
-  return unitCost(lineIngredients(p, defaultSize(p)?.id, [], recipes, []), ingredients);
+  return unitCost(lineIngredients(p, defaultSize(p)?.id, [], recipes, [], ingredients), ingredients);
 }
 
 /** Số phần tối đa còn làm được cho mỗi món (size mặc định, không topping) */
@@ -96,7 +99,7 @@ export function computeAvailability(
   const out: Record<string, number | null> = {};
   const stock = new Map(ingredients.map((i) => [i.id, i.stock]));
   for (const p of products) {
-    const need = lineIngredients(p, defaultSize(p)?.id, [], recipes, []);
+    const need = lineIngredients(p, defaultSize(p)?.id, [], recipes, [], ingredients);
     if (need.size === 0) {
       out[p.id] = null;
       continue;
@@ -135,7 +138,7 @@ export function prepareOrder(
     const qty = Math.max(1, Math.min(50, Math.floor(l.qty)));
     const validTops = l.toppingIds.filter((id) => p.toppingIds.includes(id));
     const size = p.sizes.find((s) => s.id === l.sizeId) ?? defaultSize(p);
-    const need = lineIngredients(p, size?.id, validTops, ctx.recipes, ctx.toppings);
+    const need = lineIngredients(p, size?.id, validTops, ctx.recipes, ctx.toppings, ctx.ingredients);
     lineNeeds.push({ productId: p.id, need, qty });
     for (const [id, q] of need) total_need.set(id, (total_need.get(id) ?? 0) + q * qty);
     items.push({

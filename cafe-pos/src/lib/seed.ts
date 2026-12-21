@@ -51,27 +51,27 @@ export const PRODUCTS: Product[] = ([
 ] as P[]).map(p);
 
 export const INGREDIENTS: Ingredient[] = [
-  { id: "i_robusta", name: "Cà phê Robusta", unit: "g", stock: 4200, lowThreshold: 1000, costPerUnit: 260 },
-  { id: "i_arabica", name: "Cà phê Arabica", unit: "g", stock: 1600, lowThreshold: 800, costPerUnit: 520 },
-  { id: "i_condensed", name: "Sữa đặc", unit: "ml", stock: 5200, lowThreshold: 1500, costPerUnit: 70 },
-  { id: "i_milk", name: "Sữa tươi", unit: "ml", stock: 9000, lowThreshold: 3000, costPerUnit: 38 },
-  { id: "i_cream", name: "Kem tươi", unit: "ml", stock: 1800, lowThreshold: 500, costPerUnit: 120 },
-  { id: "i_saltcream", name: "Kem muối", unit: "ml", stock: 950, lowThreshold: 400, costPerUnit: 110 },
-  { id: "i_blacktea", name: "Trà đen", unit: "g", stock: 900, lowThreshold: 200, costPerUnit: 300 },
+  { id: "i_robusta", name: "Cà phê Robusta", unit: "g", stock: 9000, lowThreshold: 2500, costPerUnit: 260 },
+  { id: "i_arabica", name: "Cà phê Arabica", unit: "g", stock: 2600, lowThreshold: 1000, costPerUnit: 520 },
+  { id: "i_condensed", name: "Sữa đặc", unit: "ml", stock: 9500, lowThreshold: 3000, costPerUnit: 70 },
+  { id: "i_milk", name: "Sữa tươi", unit: "ml", stock: 28000, lowThreshold: 10000, costPerUnit: 38 },
+  { id: "i_cream", name: "Kem tươi", unit: "ml", stock: 3800, lowThreshold: 1200, costPerUnit: 120 },
+  { id: "i_saltcream", name: "Kem muối", unit: "ml", stock: 2600, lowThreshold: 1500, costPerUnit: 110 },
+  { id: "i_blacktea", name: "Trà đen", unit: "g", stock: 900, lowThreshold: 300, costPerUnit: 300 },
   { id: "i_oolong", name: "Trà ô long", unit: "g", stock: 520, lowThreshold: 150, costPerUnit: 420 },
   { id: "i_lotustea", name: "Trà sen", unit: "g", stock: 120, lowThreshold: 120, costPerUnit: 900 },
-  { id: "i_peach", name: "Đào ngâm", unit: "cái", stock: 140, lowThreshold: 40, costPerUnit: 3500 },
+  { id: "i_peach", name: "Đào ngâm", unit: "cái", stock: 260, lowThreshold: 90, costPerUnit: 3500 },
   { id: "i_lychee", name: "Vải ngâm", unit: "cái", stock: 34, lowThreshold: 60, costPerUnit: 1500 },
-  { id: "i_syrup", name: "Siro đường", unit: "ml", stock: 6000, lowThreshold: 1500, costPerUnit: 25 },
-  { id: "i_matcha", name: "Bột matcha", unit: "g", stock: 380, lowThreshold: 150, costPerUnit: 1100 },
-  { id: "i_cookiecrumb", name: "Bánh quy nghiền", unit: "g", stock: 600, lowThreshold: 200, costPerUnit: 160 },
+  { id: "i_syrup", name: "Siro đường", unit: "ml", stock: 8000, lowThreshold: 2500, costPerUnit: 25 },
+  { id: "i_matcha", name: "Bột matcha", unit: "g", stock: 950, lowThreshold: 300, costPerUnit: 1100 },
+  { id: "i_cookiecrumb", name: "Bánh quy nghiền", unit: "g", stock: 1100, lowThreshold: 300, costPerUnit: 160 },
   { id: "i_pearl", name: "Trân châu trắng", unit: "g", stock: 2200, lowThreshold: 600, costPerUnit: 90 },
   { id: "i_jelly", name: "Thạch đào", unit: "g", stock: 1500, lowThreshold: 500, costPerUnit: 80 },
-  { id: "i_cup", name: "Ly nhựa 500ml", unit: "cái", stock: 420, lowThreshold: 150, costPerUnit: 1200 },
-  { id: "i_croissant", name: "Croissant (nướng sẵn)", unit: "cái", stock: 18, lowThreshold: 8, costPerUnit: 14000 },
+  { id: "i_cup", name: "Ly nhựa 500ml", unit: "cái", stock: 900, lowThreshold: 250, costPerUnit: 1200 },
+  { id: "i_croissant", name: "Croissant (nướng sẵn)", unit: "cái", stock: 22, lowThreshold: 8, costPerUnit: 14000 },
   { id: "i_tiramisu", name: "Tiramisu (phần)", unit: "cái", stock: 3, lowThreshold: 4, costPerUnit: 21000 },
   { id: "i_banana", name: "Bánh chuối (lát)", unit: "cái", stock: 0, lowThreshold: 4, costPerUnit: 11000 },
-  { id: "i_cookie", name: "Cookie socola", unit: "cái", stock: 26, lowThreshold: 10, costPerUnit: 9000 },
+  { id: "i_cookie", name: "Cookie socola", unit: "cái", stock: 30, lowThreshold: 10, costPerUnit: 9000 },
 ];
 
 const r = (productId: string, ingredientId: string, qty: number): RecipeItem => ({ productId, ingredientId, qty });
@@ -130,7 +130,7 @@ function pick<T>(rand: () => number, entries: [T, number][]): T {
   return entries[entries.length - 1][0];
 }
 
-export function generateHistory(now = new Date(), days = 45): Order[] {
+export function generateHistory(now = new Date(), days = 63): Order[] {
   const rand = mulberry32(20261221);
   const orders: Order[] = [];
   const today = startOfDay(now);
@@ -170,7 +170,7 @@ export function generateHistory(now = new Date(), days = 45): Order[] {
         const prod = PRODUCTS.find((x) => x.id === pid)!;
         const size = prod.sizes.length > 1 && rand() < 0.36 ? prod.sizes[1] : prod.sizes[0];
         const tops = prod.toppingIds.filter(() => rand() < 0.12);
-        const need = lineIngredients(prod, size.id, tops, ctx.recipes, ctx.toppings);
+        const need = lineIngredients(prod, size.id, tops, ctx.recipes, ctx.toppings, ctx.ingredients);
         items.push({
           productId: prod.id,
           name: prod.name,
@@ -181,9 +181,7 @@ export function generateHistory(now = new Date(), days = 45): Order[] {
             const t = TOPPINGS.find((x) => x.id === id)!;
             return { id, name: t.name, price: t.price };
           }),
-          sugar: prod.allowSugar ? DEFAULT_SUGAR : null,
-          ice: prod.allowIce ? DEFAULT_ICE : null,
-          note: null,
+          // lịch sử mẫu: bỏ các trường mặc định để gọn bộ nhớ trình duyệt
           qty: rand() < 0.12 ? 2 : 1,
           unitPrice: lineUnitPrice(prod, size.id, tops, ctx.toppings),
           unitCost: unitCost(need, ctx.ingredients),
@@ -200,9 +198,6 @@ export function generateHistory(now = new Date(), days = 45): Order[] {
         total: items.reduce((s, i) => s + i.unitPrice * i.qty, 0),
         source: rand() < 0.64 ? "kiosk" : "counter",
         dining: rand() < 0.58 ? "here" : "togo",
-        table: null,
-        customerName: null,
-        note: null,
         payment: rand() < 0.55 ? "transfer" : "counter",
         paid: true,
       });
@@ -217,7 +212,7 @@ export function generateLiveOrders(startNumber: number, now = new Date()): Order
     const items: OrderItem[] = lines.map(([pid, sizeId, qty]) => {
       const prod = PRODUCTS.find((x) => x.id === pid)!;
       const size = prod.sizes.find((s) => s.id === sizeId) ?? prod.sizes[0];
-      const need = lineIngredients(prod, size.id, [], RECIPES, TOPPINGS);
+      const need = lineIngredients(prod, size.id, [], RECIPES, TOPPINGS, INGREDIENTS);
       return {
         productId: pid, name: prod.name, categoryId: prod.categoryId,
         sizeLabel: prod.sizes.length > 1 ? size.label : null, multiplier: size.multiplier, toppings: [],

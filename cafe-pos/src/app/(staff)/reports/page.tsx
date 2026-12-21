@@ -87,7 +87,7 @@ export default function ReportsPage() {
       <PageHeader title="Báo cáo so sánh" sub="Đặt hai kỳ cạnh nhau: thấy ngay cái gì tăng, cái gì giảm và vì sao." />
 
       {/* ---- Bộ chọn hai kỳ ---- */}
-      <div className="sticky top-0 z-20 border-y border-line/60 bg-cream/90 px-5 py-3 backdrop-blur md:px-8">
+      <div className="z-20 border-y md:sticky md:top-0 border-line/60 bg-cream/90 px-5 py-3 backdrop-blur md:px-8">
         <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1" role="radiogroup" aria-label="Chọn cặp kỳ so sánh">
           {PRESETS.map((p) => (
             <button
@@ -112,7 +112,7 @@ export default function ReportsPage() {
             kind="b"
             title={b.label}
             sub={b.sub}
-            extra={fair && inProgress && b.end < b.fullEnd ? `cắt đến ${b.end.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} cho công bằng` : undefined}
+            extra={fair && inProgress && b.end < b.fullEnd ? `cắt đến ${preset === "day" || preset === "dow" ? "" : `${b.end.getDate()}/${b.end.getMonth() + 1} `}${b.end.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })} cho công bằng` : undefined}
           >
             {preset === "custom" && <DateRange value={custom.b} onChange={(v) => setCustom((c) => ({ ...c, b: v }))} label="Kỳ B" />}
           </PeriodCard>
@@ -130,14 +130,14 @@ export default function ReportsPage() {
 
       <div className={cn("space-y-5 px-5 pt-5 transition-opacity md:px-8", loading && "opacity-50")} aria-busy={loading}>
         {/* ---- KPI ---- */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {kpis.map((k, i) => (
             <div key={k.label} className={cn("flex flex-col rounded-[24px] border border-line/80 bg-paper p-4 shadow-card", i === 0 && "col-span-2 md:col-span-1")}>
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm font-medium text-mocha">{k.label}</p>
                 <Delta a={k.a} b={k.b} />
               </div>
-              <p className="mt-2 font-display text-[28px] font-semibold leading-none tabular">{k.fmt(k.a)}</p>
+              <p className="mt-2 font-display text-[26px] font-semibold leading-none tabular lg:text-[22px] xl:text-[26px]">{k.fmt(k.a)}</p>
               <p className="mt-1.5 text-sm text-mocha">
                 {b.label}: <span className="font-semibold tabular text-roast">{k.fmt(k.b)}</span>
               </p>
