@@ -1,0 +1,116 @@
+-- Thực đơn, kho và công thức mẫu. Sinh tự động bởi scripts/gen-seed-sql.ts, đừng sửa tay.
+-- Chạy sau schema.sql. Chạy lại nhiều lần không sao (bỏ qua dòng đã có).
+
+insert into public.categories (id, name, sort, icon) values
+  ('coffee', 'Cà phê', 1, '☕'),
+  ('tea', 'Trà trái cây', 2, '🍑'),
+  ('matcha', 'Matcha & Đá xay', 3, '🍵'),
+  ('bakery', 'Bánh', 4, '🥐')
+on conflict (id) do nothing;
+
+insert into public.ingredients (id, name, unit, stock, low_threshold, cost_per_unit) values
+  ('i_robusta', 'Cà phê Robusta', 'g', 9000, 2500, 260),
+  ('i_arabica', 'Cà phê Arabica', 'g', 2600, 1000, 520),
+  ('i_condensed', 'Sữa đặc', 'ml', 9500, 3000, 70),
+  ('i_milk', 'Sữa tươi', 'ml', 28000, 10000, 38),
+  ('i_cream', 'Kem tươi', 'ml', 3800, 1200, 120),
+  ('i_saltcream', 'Kem muối', 'ml', 2600, 1500, 110),
+  ('i_blacktea', 'Trà đen', 'g', 900, 300, 300),
+  ('i_oolong', 'Trà ô long', 'g', 520, 150, 420),
+  ('i_lotustea', 'Trà sen', 'g', 120, 120, 900),
+  ('i_peach', 'Đào ngâm', 'cái', 260, 90, 3500),
+  ('i_lychee', 'Vải ngâm', 'cái', 34, 60, 1500),
+  ('i_syrup', 'Siro đường', 'ml', 8000, 2500, 25),
+  ('i_matcha', 'Bột matcha', 'g', 950, 300, 1100),
+  ('i_cookiecrumb', 'Bánh quy nghiền', 'g', 1100, 300, 160),
+  ('i_pearl', 'Trân châu trắng', 'g', 2200, 600, 90),
+  ('i_jelly', 'Thạch đào', 'g', 1500, 500, 80),
+  ('i_cup', 'Ly nhựa 500ml', 'cái', 900, 250, 1200),
+  ('i_croissant', 'Croissant (nướng sẵn)', 'cái', 22, 8, 14000),
+  ('i_tiramisu', 'Tiramisu (phần)', 'cái', 3, 4, 21000),
+  ('i_banana', 'Bánh chuối (lát)', 'cái', 0, 4, 11000),
+  ('i_cookie', 'Cookie socola', 'cái', 30, 10, 9000)
+on conflict (id) do nothing;
+
+insert into public.toppings (id, name, price, ingredient_id, qty) values
+  ('t_pearl', 'Trân châu trắng', 8000, 'i_pearl', 30),
+  ('t_peachjelly', 'Thạch đào', 8000, 'i_jelly', 30),
+  ('t_saltcream', 'Kem muối', 10000, 'i_saltcream', 30),
+  ('t_shot', 'Thêm shot espresso', 12000, 'i_arabica', 9)
+on conflict (id) do nothing;
+
+insert into public.products (id, category_id, name, description, price, art, sizes, topping_ids, allow_sugar, allow_ice, active, badge, sort) values
+  ('p_den', 'coffee', 'Cà phê đen đá', 'Robusta Đắk Lắk rang mộc, đậm và hậu ngọt.', 25000, '{"kind":"iced","base":"#2b1a12"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_saltcream','t_shot']::text[], true, true, true, null, 0),
+  ('p_sua', 'coffee', 'Cà phê sữa đá', 'Phin truyền thống, sữa đặc béo ngậy.', 29000, '{"kind":"iced","base":"#6b3f24","top":"#c79a6b"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_saltcream','t_shot']::text[], false, true, true, 'Bán chạy', 1),
+  ('p_bacxiu', 'coffee', 'Bạc xỉu', 'Nhiều sữa, ít cà phê, thơm dịu cho buổi chiều.', 35000, '{"kind":"iced","base":"#e8d2b4","top":"#8a5a3a"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_saltcream','t_shot']::text[], false, true, true, null, 2),
+  ('p_muoi', 'coffee', 'Cà phê muối', 'Lớp kem muối mằn mặn trên nền cà phê sữa.', 39000, '{"kind":"iced","base":"#5a321d","top":"#f3e6cf"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_shot']::text[], false, true, true, 'Mới', 3),
+  ('p_espresso', 'coffee', 'Espresso', 'Một shot Arabica Cầu Đất, crema dày.', 35000, '{"kind":"hot","base":"#3a2216","top":"#b07a4f"}'::jsonb, '[{"id":"S","label":"Tiêu chuẩn","priceDelta":0,"multiplier":1}]'::jsonb, array[]::text[], true, false, true, null, 4),
+  ('p_latte', 'coffee', 'Latte nóng', 'Espresso cùng sữa tươi đánh mịn.', 45000, '{"kind":"hot","base":"#c99a6e","top":"#f6ead8"}'::jsonb, '[{"id":"S","label":"Tiêu chuẩn","priceDelta":0,"multiplier":1}]'::jsonb, array['t_shot']::text[], true, false, true, null, 5),
+  ('p_coldbrew', 'coffee', 'Cold brew cam sả', 'Ủ lạnh 16 giờ, cam vàng và sả tươi.', 49000, '{"kind":"tea","base":"#7a3e14","accent":"#f2a33a"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array[]::text[], true, true, true, null, 6),
+  ('p_dao', 'tea', 'Trà đào cam sả', 'Trà đen ủ lạnh, đào ngâm giòn, cam sả thơm.', 45000, '{"kind":"tea","base":"#e98a3f","accent":"#f7c873"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_peachjelly','t_pearl']::text[], true, true, true, 'Bán chạy', 7),
+  ('p_vai', 'tea', 'Trà vải hoa hồng', 'Vải thiều ngọt thanh cùng hương hồng nhẹ.', 45000, '{"kind":"tea","base":"#f0a6a8","accent":"#fbeef0"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_peachjelly','t_pearl']::text[], true, true, true, null, 8),
+  ('p_olong', 'tea', 'Trà sữa ô long', 'Ô long rang lửa, sữa tươi, ít ngọt.', 42000, '{"kind":"iced","base":"#b98455","top":"#efe0c8"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_pearl','t_saltcream']::text[], true, true, true, null, 9),
+  ('p_sen', 'tea', 'Trà sen vàng', 'Trà ướp sen, hạt sen bùi, kem sữa.', 49000, '{"kind":"tea","base":"#e7c76a","accent":"#fff6d8"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_pearl']::text[], true, true, true, null, 10),
+  ('p_matcha', 'matcha', 'Matcha latte', 'Matcha Uji pha tay cùng sữa tươi.', 49000, '{"kind":"iced","base":"#f1ead8","top":"#7aa257"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_saltcream','t_pearl']::text[], true, true, true, null, 11),
+  ('p_matchafrappe', 'matcha', 'Matcha đá xay', 'Mát lạnh, phủ kem tươi.', 55000, '{"kind":"blended","base":"#8cb36a","top":"#fbf7ee"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_pearl']::text[], true, false, true, null, 12),
+  ('p_cookiefrappe', 'matcha', 'Cookie đá xay', 'Bánh quy socola xay cùng sữa và kem.', 55000, '{"kind":"blended","base":"#8a6a55","top":"#fbf7ee","accent":"#3b2418"}'::jsonb, '[{"id":"M","label":"M","priceDelta":0,"multiplier":1},{"id":"L","label":"L","priceDelta":8000,"multiplier":1.4}]'::jsonb, array['t_pearl']::text[], true, false, true, null, 13),
+  ('p_croissant', 'bakery', 'Croissant bơ', 'Bơ Pháp, nướng mới mỗi sáng.', 32000, '{"kind":"croissant","base":"#d9963f"}'::jsonb, '[{"id":"S","label":"Tiêu chuẩn","priceDelta":0,"multiplier":1}]'::jsonb, array[]::text[], false, false, true, null, 14),
+  ('p_tiramisu', 'bakery', 'Tiramisu', 'Mascarpone, cacao và cà phê Arabica.', 45000, '{"kind":"cake","base":"#f1e2c8","top":"#5a3524"}'::jsonb, '[{"id":"S","label":"Tiêu chuẩn","priceDelta":0,"multiplier":1}]'::jsonb, array[]::text[], false, false, true, null, 15),
+  ('p_banana', 'bakery', 'Bánh chuối nướng', 'Chuối sứ chín, quế và óc chó.', 29000, '{"kind":"loaf","base":"#a8692f"}'::jsonb, '[{"id":"S","label":"Tiêu chuẩn","priceDelta":0,"multiplier":1}]'::jsonb, array[]::text[], false, false, true, null, 16),
+  ('p_cookie', 'bakery', 'Cookie socola', 'Giòn rìa, dẻo tâm, socola đen 70%.', 25000, '{"kind":"cookie","base":"#c58a4e","accent":"#3b2418"}'::jsonb, '[{"id":"S","label":"Tiêu chuẩn","priceDelta":0,"multiplier":1}]'::jsonb, array[]::text[], false, false, true, null, 17)
+on conflict (id) do nothing;
+
+insert into public.recipes (product_id, ingredient_id, qty) values
+  ('p_den', 'i_robusta', 20),
+  ('p_den', 'i_syrup', 15),
+  ('p_den', 'i_cup', 1),
+  ('p_sua', 'i_robusta', 20),
+  ('p_sua', 'i_condensed', 35),
+  ('p_sua', 'i_cup', 1),
+  ('p_bacxiu', 'i_robusta', 12),
+  ('p_bacxiu', 'i_condensed', 30),
+  ('p_bacxiu', 'i_milk', 80),
+  ('p_bacxiu', 'i_cup', 1),
+  ('p_muoi', 'i_robusta', 20),
+  ('p_muoi', 'i_condensed', 30),
+  ('p_muoi', 'i_saltcream', 40),
+  ('p_muoi', 'i_cup', 1),
+  ('p_espresso', 'i_arabica', 18),
+  ('p_latte', 'i_arabica', 18),
+  ('p_latte', 'i_milk', 180),
+  ('p_coldbrew', 'i_arabica', 25),
+  ('p_coldbrew', 'i_syrup', 20),
+  ('p_coldbrew', 'i_cup', 1),
+  ('p_dao', 'i_blacktea', 6),
+  ('p_dao', 'i_peach', 3),
+  ('p_dao', 'i_syrup', 30),
+  ('p_dao', 'i_cup', 1),
+  ('p_vai', 'i_blacktea', 6),
+  ('p_vai', 'i_lychee', 4),
+  ('p_vai', 'i_syrup', 30),
+  ('p_vai', 'i_cup', 1),
+  ('p_olong', 'i_oolong', 8),
+  ('p_olong', 'i_milk', 120),
+  ('p_olong', 'i_syrup', 20),
+  ('p_olong', 'i_cup', 1),
+  ('p_sen', 'i_lotustea', 8),
+  ('p_sen', 'i_cream', 30),
+  ('p_sen', 'i_syrup', 25),
+  ('p_sen', 'i_cup', 1),
+  ('p_matcha', 'i_matcha', 6),
+  ('p_matcha', 'i_milk', 160),
+  ('p_matcha', 'i_syrup', 15),
+  ('p_matcha', 'i_cup', 1),
+  ('p_matchafrappe', 'i_matcha', 8),
+  ('p_matchafrappe', 'i_milk', 150),
+  ('p_matchafrappe', 'i_cream', 30),
+  ('p_matchafrappe', 'i_cup', 1),
+  ('p_cookiefrappe', 'i_cookiecrumb', 30),
+  ('p_cookiefrappe', 'i_milk', 150),
+  ('p_cookiefrappe', 'i_cream', 30),
+  ('p_cookiefrappe', 'i_cup', 1),
+  ('p_croissant', 'i_croissant', 1),
+  ('p_tiramisu', 'i_tiramisu', 1),
+  ('p_banana', 'i_banana', 1),
+  ('p_cookie', 'i_cookie', 1)
+on conflict (product_id, ingredient_id) do nothing;

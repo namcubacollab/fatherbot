@@ -10,6 +10,7 @@ Kho kiến thức cá nhân của Namcuba. Dùng để trả lời câu hỏi. K
 - notes/        : Kiến thức, chủ đề, thông tin chung. Một chủ đề = một file.
 - people/       : Thẻ người & tổ chức (một thẻ mỗi người/tổ chức): là ai, tóm tắt các buổi gặp, chi tiết quan trọng.
 - projects/     : Dự án đang làm: trạng thái, đang dừng ở đâu, bước tiếp theo.
+- cafe-pos/     : Mã nguồn ứng dụng quản lý đơn hàng quán cà phê (Next.js + Supabase). Xem projects/cafe-pos.md.
 - MEMORY.md     : Bối cảnh cốt lõi, dài hạn về tôi.
 - LEARNINGS.md  : Bài học & những lỗi đã mắc.
 - decisions.md  : Nhật ký quyết định: "Cái gì" và "Tại sao".
